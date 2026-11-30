@@ -4,6 +4,8 @@
 
 Built with Claude (`claude-opus-5-5`) through the official Anthropic SDK. Repo: https://github.com/sanyare/viva
 
+![Viva demo: start the demo, answer a question, get graded, open the report and interviewer kit](public/screenshots/demo.gif)
+
 ![Viva landing page](public/screenshots/01-home.png)
 
 | A graded answer | The Understanding Report | Interviewer kit |
