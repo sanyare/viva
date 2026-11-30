@@ -1,0 +1,19 @@
+# One-click deploy on Render: New → Blueprint → point at this repo.
+services:
+  - type: web
+    name: viva
+    runtime: node
+    plan: starter
+    buildCommand: npm ci
+    startCommand: node server.js
+    envVars:
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: GITHUB_TOKEN
+        sync: false
+      - key: ALLOW_LOCAL
+        value: "0"
+    disk:
+      name: viva-data
+      mountPath: /opt/render/project/src/data
+      sizeGB: 1

@@ -1,0 +1,22 @@
+{
+  "name": "viva",
+  "version": "0.1.0",
+  "description": "An AI oral exam for code you shipped with AI: repo-grounded questions, graded answers with file citations, and a shareable Understanding Report.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "build-sample": "node scripts/build-sample.js",
+    "test": "node scripts/selftest.mjs"
+  },
+  "license": "MIT",
+  "type": "module",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.14.0",
+    "zod": "^4.6.7"
+  },
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  }
+}
