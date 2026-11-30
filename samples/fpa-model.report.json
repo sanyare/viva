@@ -1,0 +1,345 @@
+{
+ "id": "sample",
+ "sample": true,
+ "created": "2026-11-29T20:00:00.000Z",
+ "sessionId": "demo",
+ "model": "illustrative sample",
+ "name": "fpa-model (FP&A Forecast Lab)",
+ "source": "fpa-model · single-file FP&A forecasting app",
+ "history": null,
+ "project": {
+  "name": "FP&A Forecast Lab",
+  "one_liner": "A single-file browser app that lets founders and finance students build a 36-month driver-based forecast and test it with scenarios, Monte Carlo, backtested predictions and a DCF.",
+  "stack": [
+   "HTML",
+   "vanilla JavaScript",
+   "Chart.js (CDN)",
+   "localStorage"
+  ]
+ },
+ "score": 69,
+ "answered": 8,
+ "asked": 8,
+ "rows": [
+  {
+   "id": "q1",
+   "category": "purpose",
+   "level": "warm-up",
+   "question": "Who is this model for, and what decision should someone be able to make after using it for five minutes?",
+   "answer": "It's for early-stage founders or finance students modelling a subscription business. After five minutes you should know your runway, when EBITDA turns positive, and whether LTV/CAC is above 3x. Basically: do I need to raise, and how much, before I run out of cash. The memo tab even turns that into a raise-or-hold recommendation.",
+   "seconds": 71,
+   "pasted": false,
+   "score": 4,
+   "verdict": "strong",
+   "hit": [
+    "Early-stage founders, operators or finance students planning a subscription-style business",
+    "Answers how long cash lasts (runway) and whether or when to raise",
+    "Shows when EBITDA turns positive and whether unit economics (LTV/CAC, payback) work",
+    "Lets you stress-test the plan (scenarios, Monte Carlo, sensitivity) before presenting it"
+   ],
+   "missed": [],
+   "incorrect": [],
+   "read_next": [
+    {
+     "file": "index.html",
+     "lines": "348-363",
+     "why": "KPI cards: runway, breakeven, LTV/CAC"
+    },
+    {
+     "file": "index.html",
+     "lines": "658-671",
+     "why": "memo turns results into a raise/hiring recommendation"
+    }
+   ]
+  },
+  {
+   "id": "q2",
+   "category": "architecture",
+   "level": "warm-up",
+   "question": "Walk me through what happens, step by step, when someone changes the monthly churn input.",
+   "answer": "There's an input listener on the assumptions panel. It parses the number, writes it into the A object, saves A to localStorage, then calls renderAll. renderAll reruns the forecast and then only the tab you're on, so it doesn't redo Monte Carlo on every keystroke.",
+   "seconds": 64,
+   "pasted": false,
+   "score": 3,
+   "verdict": "solid",
+   "hit": [
+    "An input event listener on the assumptions form catches the change",
+    "It updates the shared assumptions object A and saves it to localStorage",
+    "renderAll() runs, which re-runs runModel and re-renders the forecast"
+   ],
+   "missed": [
+    "Only the active tab's extra analysis is re-rendered, to keep it fast"
+   ],
+   "incorrect": [],
+   "read_next": [
+    {
+     "file": "index.html",
+     "lines": "265-271",
+     "why": "input listener updates A, saves, renderAll()"
+    },
+    {
+     "file": "index.html",
+     "lines": "696-704",
+     "why": "renderAll re-renders only the active tab"
+    }
+   ]
+  },
+  {
+   "id": "q3",
+   "category": "code-reading",
+   "level": "core",
+   "question": "In the core model, how does a month of revenue turn into the change in the cash balance? What sits between EBITDA and cash?",
+   "answer": "Revenue is customers times price. Take off COGS to get gross profit, then sales and marketing (CAC times new customers plus fixed spend), payroll and other opex, which gives EBITDA. Then D&A and tax to get net income. Cash isn't EBITDA: free cash flow adds D&A back and subtracts capex, and then the fundraise lands in its month.",
+   "seconds": 118,
+   "pasted": false,
+   "score": 3,
+   "verdict": "solid",
+   "hit": [
+    "Revenue = customers × price; COGS, sales & marketing (CAC × new adds + fixed), payroll and other opex give EBITDA",
+    "D&A is subtracted to get EBIT, and tax only applies to positive EBIT",
+    "Cash adds FCF plus any fundraise in the raise month"
+   ],
+   "missed": [
+    "Free cash flow = net income + D&A − change in working capital (receivables from DSO) − capex"
+   ],
+   "incorrect": [],
+   "read_next": [
+    {
+     "file": "index.html",
+     "lines": "286-300",
+     "why": "the monthly P&L to cash bridge"
+    }
+   ]
+  },
+  {
+   "id": "q4",
+   "category": "tradeoff",
+   "level": "core",
+   "question": "Why is the whole thing a single HTML file with no build step and no backend? What does that choice cost you?",
+   "answer": "No build step means anyone can open it, even from an email attachment, and Chart.js comes from a CDN. Settings persist in localStorage and the share button puts changed assumptions in the URL hash. Downside: there are no accounts, so you can't save multiple models or collaborate, and one 700-line file is getting hard to test.",
+   "seconds": 83,
+   "pasted": false,
+   "score": 3,
+   "verdict": "solid",
+   "hit": [
+    "Zero setup: open the file or any static host; the only dependency is Chart.js from a CDN",
+    "State is kept in localStorage and share links encode changed assumptions in the URL hash",
+    "Cost: no accounts, no saved models across devices and no collaboration"
+   ],
+   "missed": [
+    "Cost: one ~700-line file is harder to test and maintain as it grows"
+   ],
+   "incorrect": [],
+   "read_next": [
+    {
+     "file": "README.md",
+     "lines": "1-5",
+     "why": "single-file, Chart.js from a CDN"
+    },
+    {
+     "file": "index.html",
+     "lines": "630-644",
+     "why": "share links encode assumptions in the hash"
+    },
+    {
+     "file": "index.html",
+     "lines": "253",
+     "why": "assumptions loaded from localStorage"
+    }
+   ]
+  },
+  {
+   "id": "q5",
+   "category": "code-reading",
+   "level": "core",
+   "question": "The Monte Carlo tab gives the exact same result every time you click Run. Why, and is that a bug?",
+   "answer": "It's seeded. rng(42) is a small deterministic PRNG, so every run draws the same normal shocks for growth, churn and the yearly price shock. That's on purpose: if I quote 'P10 revenue' in the memo, someone can reproduce it, and when I change an assumption the difference comes from the assumption, not from noise.",
+   "seconds": 52,
+   "pasted": false,
+   "score": 4,
+   "verdict": "strong",
+   "hit": [
+    "It uses a seeded pseudo-random generator, rng(42), not Math.random()",
+    "Same seed gives the same sequence of shocks, so results are reproducible",
+    "It's intentional: numbers quoted in a memo can be reproduced and compared across assumption changes",
+    "Shocks are normal draws for growth, churn and a yearly price shock fed into runModel"
+   ],
+   "missed": [],
+   "incorrect": [],
+   "read_next": [
+    {
+     "file": "index.html",
+     "lines": "419-425",
+     "why": "rng(seed) and rng(42)"
+    },
+    {
+     "file": "index.html",
+     "lines": "426-432",
+     "why": "shocks generated and passed to runModel"
+    }
+   ]
+  },
+  {
+   "id": "q6",
+   "category": "tradeoff",
+   "level": "deep",
+   "question": "How does the Predict tab decide between linear trend, Holt and Holt-Winters, and what's a weakness of that method?",
+   "answer": "It fits all three models and picks the one with the lowest error, MAPE. Holt-Winters only runs if you have enough data for seasonality. The weakness is it might overfit.",
+   "seconds": 97,
+   "pasted": false,
+   "score": 2,
+   "verdict": "partial",
+   "hit": [
+    "Scores each by MAPE on the holdout and picks the lowest",
+    "Holt-Winters is skipped unless there are enough months for seasonality (minLen + 6)"
+   ],
+   "missed": [
+    "Holds out the last 6 months, fits each model on the rest and forecasts those 6",
+    "Weakness: a single 6-month holdout is noisy; one split can pick the wrong model, and rolling-origin backtests would be more robust"
+   ],
+   "incorrect": [],
+   "read_next": [
+    {
+     "file": "index.html",
+     "lines": "499",
+     "why": "mape()"
+    },
+    {
+     "file": "index.html",
+     "lines": "505-512",
+     "why": "train/test split and best-model selection"
+    }
+   ]
+  },
+  {
+   "id": "q7",
+   "category": "debugging",
+   "level": "deep",
+   "question": "A user sets monthly churn to 0. Which numbers become misleading, and where in the code would you guard against it?",
+   "answer": "Churn of zero would probably make the app crash because something divides by zero. I'd add validation on the input so you can't type 0.",
+   "seconds": 88,
+   "pasted": false,
+   "score": 1,
+   "verdict": "weak",
+   "hit": [
+    "LTV = ARPU × gross margin ÷ churn, so zero churn makes LTV infinite"
+   ],
+   "missed": [
+    "unitEcon returns Infinity, and the KPI card shows ∞ because it checks isFinite",
+    "The memo's LTV/CAC flag silently never fires, so the plan looks healthier than it is",
+    "Fix: cap the customer lifetime (e.g. 5 years) or set a minimum churn in unitEcon, and warn in the UI"
+   ],
+   "incorrect": [
+    "The app does not crash: unitEcon returns Infinity and the KPI card renders it as ∞ (index.html:359)."
+   ],
+   "read_next": [
+    {
+     "file": "index.html",
+     "lines": "344-347",
+     "why": "unitEcon divides by churn"
+    },
+    {
+     "file": "index.html",
+     "lines": "359",
+     "why": "KPI card handles Infinity as ∞"
+    },
+    {
+     "file": "index.html",
+     "lines": "666",
+     "why": "LTV/CAC flag"
+    }
+   ]
+  },
+  {
+   "id": "q8",
+   "category": "extension",
+   "level": "deep",
+   "question": "A CFO asks you to add a second product line with its own price, churn and CAC. How would you change the model without breaking the other tabs?",
+   "answer": "I'd add new fields for product B's price, churn and CAC, then copy the customer and revenue part of runModel for the second product and add the two revenues together.",
+   "seconds": 110,
+   "pasted": false,
+   "score": 2,
+   "verdict": "partial",
+   "hit": [
+    "Add per-product fields to FIELDS, or a products array, so inputs are generated the same way",
+    "Run the customer and revenue logic per product inside runModel, then sum into the same row keys"
+   ],
+   "missed": [
+    "Keep the row shape the same so periods(), charts, the P&L table and the CSV export still work",
+    "Update scenarioAssumptions and the sensitivity driver list so the flexes apply to both products"
+   ],
+   "incorrect": [],
+   "read_next": [
+    {
+     "file": "index.html",
+     "lines": "225-249",
+     "why": "FIELDS defines inputs"
+    },
+    {
+     "file": "index.html",
+     "lines": "278-304",
+     "why": "runModel row shape"
+    },
+    {
+     "file": "index.html",
+     "lines": "306-316",
+     "why": "periods() sums whatever keys rows have"
+    },
+    {
+     "file": "index.html",
+     "lines": "396-399",
+     "why": "scenario flexes name specific fields"
+    }
+   ]
+  }
+ ],
+ "summary": {
+  "headline": "Clearly built this and can explain the core model and its design choices; edge cases and the forecasting method need another pass before an interview.",
+  "level": "mostly owns it",
+  "strengths": [
+   "Explains the purpose in decision terms (runway, raise timing, LTV/CAC) rather than features.",
+   "Knows why Monte Carlo is seeded and why that matters for a board memo.",
+   "Can trace an input change through the listener, localStorage and renderAll without hand-waving."
+  ],
+  "gaps": [
+   "Thought zero churn would crash the app; it actually shows ∞ LTV and silently suppresses the LTV/CAC warning.",
+   "Described model selection as 'lowest error' without the 6-month holdout, which is the part that makes it defensible.",
+   "Extension plan copies the model instead of keeping the row shape that every other tab depends on.",
+   "Left working capital (DSO) out of the EBITDA-to-cash bridge."
+  ],
+  "study_plan": [
+   {
+    "step": "Trace unitEcon with churn = 0 and see what the KPI card and memo flags show",
+    "files": [
+     "index.html:344-347",
+     "index.html:359",
+     "index.html:666"
+    ]
+   },
+   {
+    "step": "Reread the backtest loop and explain why the holdout is the last 6 months",
+    "files": [
+     "index.html:499-512"
+    ]
+   },
+   {
+    "step": "Walk the cash bridge line by line, including the receivables change from DSO",
+    "files": [
+     "index.html:293-300"
+    ]
+   },
+   {
+    "step": "Sketch the two-product change while keeping runModel's row keys",
+    "files": [
+     "index.html:278-316",
+     "index.html:396-399"
+    ]
+   }
+  ],
+  "talking_points": [
+   "I built a 36-month driver-based model where every tab (scenarios, Monte Carlo, sensitivity, DCF) re-runs one pure function, so the numbers never disagree.",
+   "Cash comes from free cash flow, not EBITDA, so runway accounts for taxes, receivables and capex.",
+   "Forecasts from actuals pick between three models by out-of-sample error on the last six months, not by in-sample fit."
+  ]
+ }
+}
