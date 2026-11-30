@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Viva case study</title>
+<meta name="description" content="Case study: researching what people build with Claude, finding the 'can you defend your AI-written code?' gap, and building Viva.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23d9482b'/><path d='M8 9l8 15 8-15' stroke='white' stroke-width='3.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
+<style>
+  .cs { max-width: 720px; }
+  .cs h2 { margin: 42px 0 12px; }
+  .cs p, .cs li { font-size: 17px; }
+  .cs .stat { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 22px 0; }
+  .cs .stat .card { padding: 16px; }
+  .cs .stat b { display: block; font: 700 30px/1.1 var(--serif); color: var(--accent); }
+  .cs .stat span { font-size: 13.5px; color: var(--muted); }
+  @media (max-width: 600px) { .cs .stat { grid-template-columns: 1fr; } }
+  .flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 18px 0; }
+  .flow div { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px; font-size: 13.5px; }
+  .flow b { display: block; font-size: 14.5px; margin-bottom: 4px; }
+  @media (max-width: 640px) { .flow { grid-template-columns: 1fr 1fr; } }
+  blockquote { margin: 16px 0; padding: 4px 0 4px 16px; border-left: 3px solid var(--accent); font: 500 19px/1.45 var(--serif); }
+  blockquote cite { display: block; font: 13px var(--sans); color: var(--muted); margin-top: 6px; font-style: normal; }
+  figure { margin: 20px 0; }
+  figure img { width: 100%; border-radius: 12px; border: 1px solid var(--line); }
+  figcaption { font-size: 13px; color: var(--muted); margin-top: 6px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="/"><b>viva<i>.</i></b><span>case study</span></a>
+    <nav><a href="/">Try it</a><a href="/r/sample">Sample report</a><button class="iconbtn" id="theme" aria-label="Toggle theme">◐</button></nav>
+  </header>
+  <main class="cs">
+    <span class="pill accent">Case study · AI product · 2026</span>
+    <h1 style="font-size:clamp(32px,5vw,46px);margin:14px 0 14px">Building an oral exam for code you shipped with AI</h1>
+    <p class="muted" style="font-size:19px">I studied what people build with Claude and what they complain about, found a gap between "I shipped it" and "I can explain it", and built Viva to close it.</p>
+
+    <div class="stat">
+      <div class="card"><b>54</b><span>demand signals logged from TikTok, Hacker News, GitHub and blogs</span></div>
+      <div class="card"><b>5 → 1</b><span>niches scored on demand, competition, recruiter impact and feasibility</span></div>
+      <div class="card"><b>3</b><span>typed Claude calls (map, grade, report), each with its own JSON schema</span></div>
+    </div>
+
+    <h2>The problem</h2>
+    <p>AI coding tools made it easy to ship a working app in a weekend. They didn't make it easy to <em>explain</em> one. Developers call the gap "comprehension debt". For students and job-seekers it hits hardest in interviews: a portfolio project that looks impressive raises suspicion when the candidate can't say why it was built that way.</p>
+    <blockquote>"You should NOT put fully vibecoded projects on your resume."<cite>TikTok creator, answering a viewer question (2K likes)</cite></blockquote>
+    <p>Recruiting blogs describe vibe-coded portfolios as a "named suspicion" inside hiring teams. On TikTok, a single "drop your project and I'll review it" video drew 1,906 comments.</p>
+
+    <h2>Research</h2>
+    <p>I read public TikTok discover pages (captions and engagement only, because comments sit behind a login), roughly 20 Hacker News searches, and competitor READMEs. I logged each signal with its source, quote and theme. Then I grouped them:</p>
+    <ul>
+      <li><b>Can't explain or defend AI-written code</b>: 17 signals, the largest cluster</li>
+      <li>Cost and usage-limit visibility: 8, but crowded with tools</li>
+      <li>Hiring skepticism of AI-built portfolios: 7</li>
+      <li>Memory and context loss: 7, also crowded</li>
+    </ul>
+    <p>The closest product, <b>rederive</b>, reached 1.9k GitHub stars as a Claude Code skill that asks Socratic questions about your repo. That proves demand. It also showed me the gap: rederive never grades, never produces anything you can share, and only runs inside an agent CLI. Nothing served the interviewer's side either.</p>
+
+    <h2>The product</h2>
+    <p>Paste a GitHub URL. Viva maps the repo, writes 8 interview questions with rubrics drawn from the actual code, grades each answer 0–4 with the lines to reread, and ends with an <b>Understanding Report</b> you can link from a resume. An <b>interviewer mode</b> turns the same map into a printable kit: questions, what a strong answer covers, red flags and follow-ups.</p>
+    <figure><img src="/screenshots/02-grade.png" alt="A graded answer with covered and missed points, file citations and a follow-up question"><figcaption>Each answer gets graded against the rubric and the code, with citations to the exact lines.</figcaption></figure>
+
+    <h2>How it works</h2>
+    <div class="flow">
+      <div><b>1 · Ingest</b>GitHub API or local folder → rank files (README, manifests, entry points) → number every line, ~45K-token budget</div>
+      <div><b>2 · Map</b>Claude Opus 5.5, high effort, structured output: architecture, design decisions, 8 questions with rubrics and evidence</div>
+      <div><b>3 · Grade</b>One call per answer, with the codebase as a cached prefix, so repeated grading reads from the cache</div>
+      <div><b>4 · Report</b>Score by skill, integrity signals (time, paste), strengths, gaps, study plan, talking points</div>
+    </div>
+    <ul>
+      <li><b>Grounding over vibes.</b> Every citation must point at a file Viva actually sent. Citations to files that weren't sent are dropped on the server before the UI sees them.</li>
+      <li><b>Typed outputs.</b> Three Zod schemas define what Claude must return, and the SDK parses responses against them, so the UI never handles free-form text.</li>
+      <li><b>Honest integrity signals.</b> Time per answer and paste detection are shown, not hidden. The report says plainly that it's evidence of understanding, not proof of authorship.</li>
+      <li><b>Runs anywhere.</b> One Node server, two dependencies, no database. A demo with an offline grader works without an API key.</li>
+    </ul>
+
+    <h2>What I'd do next</h2>
+    <ul>
+      <li>A rolling eval set: grade 50 hand-labeled answers and track agreement between Claude's score and a human's.</li>
+      <li>A voice-first mode with a live follow-up question, because interviews are spoken.</li>
+      <li>Signed reports, so a recruiter can verify a report wasn't edited.</li>
+    </ul>
+
+    <h2>What this taught me</h2>
+    <p>The hard part of an LLM product isn't the call to the model. It's deciding what the model is allowed to say, how to check it, and how to make the output trustworthy to someone who wasn't in the room. Viva is mostly that: ranking, schemas, citation checks and honest labels around three Claude calls.</p>
+    <p class="muted small" style="margin-top:40px">Built with Claude (claude-opus-5-5) via the Anthropic SDK · Node.js · vanilla JS. <a href="/">Try the demo →</a></p>
+  </main>
+  <footer class="foot"></footer>
+</div>
+<script src="/common.js"></script>
+</body>
+</html>

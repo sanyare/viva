@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Understanding Report · Viva</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23d9482b'/><path d='M8 9l8 15 8-15' stroke='white' stroke-width='3.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="/"><b>viva<i>.</i></b><span>Understanding Report</span></a>
+    <nav class="noprint">
+      <button class="iconbtn" id="copy">Copy link</button>
+      <button class="iconbtn" onclick="print()">Save PDF</button>
+      <button class="iconbtn" id="theme" title="Toggle theme" aria-label="Toggle theme">◐</button>
+    </nav>
+  </header>
+  <main id="out"><p class="muted">Loading report…</p></main>
+  <footer class="foot">
+    This report shows how well someone explained a codebase in a timed, written or spoken exam. Claude graded each answer against the code. It's evidence of understanding, not proof of authorship. For hiring decisions, pair it with a live conversation, using the follow-up questions listed above.
+    <br><br><a href="/">Run your own viva →</a>
+  </footer>
+</div>
+<script src="/common.js"></script>
+<script src="/report.js"></script>
+</body>
+</html>

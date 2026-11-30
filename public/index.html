@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Viva: defend the code you shipped</title>
+<meta name="description" content="An AI oral exam for code you built with AI. Repo-grounded questions, answers graded against your actual code, and a shareable Understanding Report.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23d9482b'/><path d='M8 9l8 15 8-15' stroke='white' stroke-width='3.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="/"><b>viva<i>.</i></b><span>defend the code you shipped</span></a>
+    <nav>
+      <a href="/r/sample">Sample report</a>
+      <a href="/case-study.html">Case study</a>
+      <button class="iconbtn" id="theme" title="Toggle theme" aria-label="Toggle theme">◐</button>
+    </nav>
+  </header>
+
+  <!-- HOME -->
+  <main id="home">
+    <section class="hero">
+      <span class="pill accent">For anyone who built it with Claude, Cursor or Copilot</span>
+      <h1 style="margin-top:14px">Could you defend your project<br>in a <span class="mark">technical interview</span>?</h1>
+      <p class="lede">Paste a repo. Viva reads the code, finds the design decisions you'll be asked about, and runs an 8-question oral exam. Every answer is graded against your actual code, with file and line citations. At the end you get a report you can share.</p>
+      <div class="card start">
+        <div class="row spread">
+          <div class="seg" id="modeSeg" role="tablist" aria-label="Mode">
+            <button class="on" data-mode="practice" role="tab">I'm the candidate</button>
+            <button data-mode="interviewer" role="tab">I'm interviewing someone</button>
+          </div>
+          <span class="small muted" id="modeHint">Practice the questions, get graded, get a study plan.</span>
+        </div>
+        <div class="inputrow">
+          <input type="text" id="source" placeholder="https://github.com/you/your-project" autocomplete="off" spellcheck="false" aria-label="GitHub URL or local folder">
+          <button class="btn primary" id="go">Start the viva →</button>
+        </div>
+        <input type="text" id="code" class="hidden" placeholder="Access code (ask the owner of this Viva)" autocomplete="off" aria-label="Access code">
+        <div class="small muted" id="sourceHint">Public GitHub repos work anywhere. When Viva runs on your laptop, a local folder path like <code>~/Projects/my-app</code> works too.</div>
+        <div id="statusBanner" class="banner hidden"></div>
+        <div id="err" class="banner error hidden" role="alert"></div>
+        <div class="alts">
+          <button class="btn ghost" id="demo">▶ Try the demo: an FP&amp;A forecasting app</button>
+          <a class="btn ghost" href="/r/sample">See a finished report</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="how">
+      <div class="card"><div class="n">01 · READ</div><h3>It maps your repo</h3><p>Ranks the files that explain the design, numbers every line, and pulls the commit history.</p></div>
+      <div class="card"><div class="n">02 · ASK</div><h3>It asks what interviewers ask</h3><p>Why it's built this way, what breaks if X changes, how you'd extend it. Questions come from your code, not a question bank.</p></div>
+      <div class="card"><div class="n">03 · GRADE</div><h3>It grades with receipts</h3><p>A 0–4 score per answer, the points you missed, the model answer, and the exact lines to reread.</p></div>
+    </section>
+  </main>
+
+  <!-- LOADING -->
+  <main id="loading" class="hidden">
+    <section class="hero">
+      <h2>Reading <span id="loadingName" class="mark"></span></h2>
+      <ul class="steps" id="steps">
+        <li data-s="0"><span class="dot"></span>Fetching files and commit history</li>
+        <li data-s="1"><span class="dot"></span>Ranking the files that explain the design</li>
+        <li data-s="2"><span class="dot"></span>Claude is mapping the architecture and design decisions</li>
+        <li data-s="3"><span class="dot"></span>Writing 8 questions with rubrics and code evidence</li>
+      </ul>
+      <p class="muted small" style="margin-top:18px">This takes about a minute for a mid-sized repo.</p>
+    </section>
+  </main>
+
+  <!-- OVERVIEW -->
+  <main id="overview" class="hidden">
+    <section class="hero" style="padding-bottom:10px">
+      <span class="pill" id="ovDemo">Demo</span>
+      <h2 id="ovName" style="margin-top:10px"></h2>
+      <p class="lede" id="ovOneLiner" style="margin:10px 0 18px"></p>
+    </section>
+    <div class="grid2">
+      <div class="card">
+        <h3>What Viva read</h3>
+        <dl class="kv" id="ovFacts" style="margin-top:12px"></dl>
+      </div>
+      <div class="card">
+        <h3>Architecture it found</h3>
+        <div id="ovArch" style="margin-top:6px"></div>
+      </div>
+    </div>
+    <div class="card section">
+      <div class="row spread">
+        <div>
+          <h3>8 questions, about a minute each</h3>
+          <p class="muted small" style="margin:6px 0 0">Answer like you're talking to an interviewer. Typing or speaking both work. Viva records time per answer and whether text was pasted. Both appear on your report, so answer in your own words.</p>
+        </div>
+        <button class="btn primary" id="begin">Begin →</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- EXAM -->
+  <main id="exam" class="hidden">
+    <div class="row spread" style="margin-top:20px">
+      <span class="small muted" id="qCount"></span>
+      <span class="timer" id="timer">0:00</span>
+    </div>
+    <div class="progress"><i id="bar" style="width:0"></i></div>
+    <div class="card">
+      <div class="qmeta" id="qMeta"></div>
+      <p class="question" id="qText"></p>
+      <textarea id="answer" placeholder="Talk it through: what it does, why it's built that way, where in the code…" aria-label="Your answer"></textarea>
+      <div class="answerbar">
+        <div class="row">
+          <button class="btn" id="mic" title="Answer out loud">🎙 Speak</button>
+          <span class="small muted" id="wc">0 words</span>
+        </div>
+        <div class="row">
+          <button class="btn ghost" id="skip">Skip</button>
+          <button class="btn primary" id="submit">Submit answer</button>
+        </div>
+      </div>
+      <div id="grading" class="hidden muted" style="margin-top:16px">Grading against the code…</div>
+      <div id="grade" class="grade hidden"></div>
+    </div>
+  </main>
+
+  <!-- FINISH -->
+  <main id="finish" class="hidden">
+    <section class="hero">
+      <h2>Writing your Understanding Report…</h2>
+      <p class="lede">Claude is turning your graded answers into a verdict, strengths, gaps and a study plan.</p>
+    </section>
+  </main>
+
+  <footer class="foot"><span id="engine">Viva uses Claude (<span id="modelName">claude-opus-5-5</span>) to read code and grade answers.</span> Your answers are stored on the server running Viva, so self-host it if your code is private.</footer>
+</div>
+<script src="/common.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>
