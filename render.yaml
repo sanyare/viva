@@ -1,19 +1,22 @@
 # One-click deploy on Render: New → Blueprint → point at this repo.
+# Free plan: the app sleeps after ~15 min idle (first visit then takes ~30 s),
+# and saved sessions/reports reset on each deploy or restart. The demo and the
+# sample report always work. For permanent reports, switch to plan: starter
+# and add a disk mounted at /opt/render/project/src/data.
 services:
   - type: web
     name: viva
     runtime: node
-    plan: starter
+    plan: free
     buildCommand: npm ci
     startCommand: node server.js
+    healthCheckPath: /api/status
     envVars:
       - key: ANTHROPIC_API_KEY
         sync: false
-      - key: GITHUB_TOKEN
-        sync: false
       - key: ALLOW_LOCAL
         value: "0"
-    disk:
-      name: viva-data
-      mountPath: /opt/render/project/src/data
-      sizeGB: 1
+      # Random code Render generates; share it only with people who should
+      # analyze new repos on your credits (Dashboard → viva → Environment).
+      - key: ACCESS_CODE
+        generateValue: true

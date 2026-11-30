@@ -80,11 +80,11 @@ npm start                 # → http://localhost:5178
 
 ### Deploy
 
-`render.yaml` is a ready-made Render blueprint (Node web service plus a 1 GB disk for `data/`). On a public deployment:
+`render.yaml` is a ready-made Render blueprint on the **free plan**: New → Blueprint → pick this repo, then paste your `ANTHROPIC_API_KEY` when Render asks for it.
 
-- set `ANTHROPIC_API_KEY` (and optionally `GITHUB_TOKEN`) as secrets
-- `ALLOW_LOCAL=0` is already set, so local-folder analysis is off
-- set `ACCESS_CODE` if you don't want strangers spending your credits. The demo and reports stay public. Per-IP hourly limits apply either way (`ANALYZE_PER_HOUR`, `GRADE_PER_HOUR`).
+- `ALLOW_LOCAL=0` is set, so local-folder analysis is off.
+- Render generates a random `ACCESS_CODE`. The demo and reports stay public, but analyzing a new repo needs the code (find it under Dashboard → viva → Environment). Per-IP hourly limits apply too (`ANALYZE_PER_HOUR`, `GRADE_PER_HOUR`).
+- On the free plan the app sleeps when idle and saved reports reset on redeploy. For permanent report links, switch to `plan: starter` and add a disk at `/opt/render/project/src/data`.
 
 ## Cost
 
