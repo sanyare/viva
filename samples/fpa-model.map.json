@@ -12,11 +12,11 @@
     { "component": "Sharing and memo", "purpose": "Share links encode changed assumptions into the URL hash; the board memo turns model output into written flags and a recommendation.", "files": ["index.html"] }
   ],
   "decisions": [
-    { "decision": "One pure runModel function reused everywhere", "why": "Scenarios, Monte Carlo and sensitivity stay consistent with the base forecast because they all re-run the same math.", "alternative": "Separate calculations per tab, or a spreadsheet-style cell graph", "evidence": [{ "file": "index.html", "lines": "278-304", "why": "runModel(a, shocks)" }, { "file": "index.html", "lines": "432", "why": "Monte Carlo calls runModel with shocks" }] },
-    { "decision": "Single HTML file, no build step, no backend", "why": "Opens anywhere with zero setup; state lives in localStorage and the URL hash.", "alternative": "React app with a server and a database", "evidence": [{ "file": "README.md", "lines": "1-5", "why": "states the single-file design" }, { "file": "index.html", "lines": "630-644", "why": "share links via URL hash" }] },
-    { "decision": "Seeded random number generator for Monte Carlo", "why": "Runs are repeatable, so a number in a memo can be reproduced.", "alternative": "Math.random()", "evidence": [{ "file": "index.html", "lines": "419-425", "why": "rng(seed) and rng(42)" }] },
-    { "decision": "Pick the forecasting model by out-of-sample backtest", "why": "It chooses the model that predicted the last 6 held-out months best, instead of the one that fits history best.", "alternative": "Always use Holt-Winters, or choose by in-sample fit", "evidence": [{ "file": "index.html", "lines": "499-512", "why": "mape() and the train/test split" }] },
-    { "decision": "Cash is derived from free cash flow, not from EBITDA", "why": "Taxes, working capital (DSO) and capex make cash diverge from profit, which is what runway depends on.", "alternative": "Treat EBITDA as cash burn", "evidence": [{ "file": "index.html", "lines": "293-300", "why": "EBITDA → EBIT → tax → NI → FCF → cash" }] }
+    { "decision": "One pure runModel function reused everywhere", "why": "Scenarios, Monte Carlo and sensitivity stay consistent with the base forecast because they all re-run the same math.", "alternative": "Separate calculations per tab, or a spreadsheet-style cell graph", "evidence": [{ "file": "index.html", "lines": "314-341", "why": "runModel(a, shocks)" }, { "file": "index.html", "lines": "549", "why": "Monte Carlo calls runModel with shocks" }] },
+    { "decision": "Single HTML file, no build step, no backend", "why": "Opens anywhere with zero setup; state lives in localStorage and the URL hash.", "alternative": "React app with a server and a database", "evidence": [{ "file": "README.md", "lines": "94-96", "why": "states the single-file, no-build design" }, { "file": "index.html", "lines": "755-769", "why": "share links via URL hash" }] },
+    { "decision": "Seeded random number generator for Monte Carlo", "why": "Runs are repeatable, so a number in a memo can be reproduced.", "alternative": "Math.random()", "evidence": [{ "file": "index.html", "lines": "534", "why": "rng(seed): mulberry32 PRNG" }, { "file": "index.html", "lines": "541-542", "why": "seed read from the input (default 42) and passed to rng" }] },
+    { "decision": "Pick the forecasting model by out-of-sample backtest", "why": "It chooses the model that predicted the last 6 held-out months best, instead of the one that fits history best.", "alternative": "Always use Holt-Winters, or choose by in-sample fit", "evidence": [{ "file": "index.html", "lines": "622-623", "why": "mape(), skipping zero actuals" }, { "file": "index.html", "lines": "629-636", "why": "train/test split and best-model selection" }] },
+    { "decision": "Cash is derived from free cash flow, not from EBITDA", "why": "Taxes, working capital (DSO) and capex make cash diverge from profit, which is what runway depends on.", "alternative": "Treat EBITDA as cash burn", "evidence": [{ "file": "index.html", "lines": "330-337", "why": "EBITDA → EBIT → tax (after NOL) → NI → FCF → cash" }] }
   ],
   "questions": [
     {
@@ -25,12 +25,12 @@
       "expected_points": [
         "Early-stage founders, operators or finance students planning a subscription-style business",
         "Answers how long cash lasts (runway) and whether or when to raise",
-        "Shows when EBITDA turns positive and whether unit economics (LTV/CAC, payback) work",
+        "Shows when EBITDA turns positive and whether unit economics work, using LTV over blended CAC (all sales & marketing ÷ new customers), not just paid CAC",
         "Lets you stress-test the plan (scenarios, Monte Carlo, sensitivity) before presenting it"
       ],
-      "evidence": [{ "file": "index.html", "lines": "348-363", "why": "KPI cards: runway, breakeven, LTV/CAC" }, { "file": "index.html", "lines": "658-671", "why": "memo turns results into a raise/hiring recommendation" }],
+      "evidence": [{ "file": "index.html", "lines": "409-424", "why": "KPI cards: runway, breakeven, LTV/blended CAC" }, { "file": "index.html", "lines": "400-408", "why": "unitEcon computes blended CAC from Year 1 S&M" }, { "file": "index.html", "lines": "795-797", "why": "memo turns results into a raise/hiring recommendation" }],
       "red_flags": ["Describes it only as 'a dashboard with charts'", "Can't name a decision it supports"],
-      "follow_up": "Which single KPI card would you show an investor first, and why that one?"
+      "follow_up": "The LTV/CAC card uses blended CAC rather than the CAC input. Why would an investor prefer that number?"
     },
     {
       "id": "q2", "category": "architecture", "level": "warm-up",
@@ -41,21 +41,21 @@
         "renderAll() runs, which re-runs runModel and re-renders the forecast",
         "Only the active tab's extra analysis is re-rendered, to keep it fast"
       ],
-      "evidence": [{ "file": "index.html", "lines": "265-271", "why": "input listener updates A, saves, renderAll()" }, { "file": "index.html", "lines": "696-704", "why": "renderAll re-renders only the active tab" }],
+      "evidence": [{ "file": "index.html", "lines": "297-307", "why": "input listener clamps the value, updates A, saves, renderAll()" }, { "file": "index.html", "lines": "822-830", "why": "renderAll re-renders only the active tab" }],
       "red_flags": ["Says a server recalculates it", "Thinks there is a framework doing reactivity"],
       "follow_up": "Why not re-render every tab on every keystroke?"
     },
     {
       "id": "q3", "category": "code-reading", "level": "core",
-      "question": "In the core model, how does a month of revenue turn into the change in the cash balance? What sits between EBITDA and cash?",
+      "question": "In the core model, how does a month of revenue turn into the change in the cash balance? What sits between EBITDA and cash, and how are taxes worked out?",
       "expected_points": [
         "Revenue = customers × price; COGS, sales & marketing (CAC × new adds + fixed), payroll and other opex give EBITDA",
-        "D&A is subtracted to get EBIT, and tax only applies to positive EBIT",
+        "D&A is subtracted to get EBIT; tax applies only to EBIT left after the loss carryforward (NOL) is used up, so early losses shield later profit",
         "Free cash flow = net income + D&A − change in working capital (receivables from DSO) − capex",
         "Cash adds FCF plus any fundraise in the raise month"
       ],
-      "evidence": [{ "file": "index.html", "lines": "286-300", "why": "the monthly P&L to cash bridge" }],
-      "red_flags": ["Says cash changes by EBITDA", "Forgets working capital or capex"],
+      "evidence": [{ "file": "index.html", "lines": "322-337", "why": "the monthly P&L to cash bridge" }, { "file": "index.html", "lines": "331-332", "why": "NOL carryforward and tax" }],
+      "red_flags": ["Says cash changes by EBITDA", "Forgets working capital or capex", "Says tax is charged on every profitable month"],
       "follow_up": "If DSO goes from 30 to 60 days, what happens to cash in the first month and why?"
     },
     {
@@ -67,22 +67,22 @@
         "Cost: no accounts, no saved models across devices and no collaboration",
         "Cost: one ~700-line file is harder to test and maintain as it grows"
       ],
-      "evidence": [{ "file": "README.md", "lines": "1-5", "why": "single-file, Chart.js from a CDN" }, { "file": "index.html", "lines": "630-644", "why": "share links encode assumptions in the hash" }, { "file": "index.html", "lines": "253", "why": "assumptions loaded from localStorage" }],
+      "evidence": [{ "file": "README.md", "lines": "94-96", "why": "single file, Chart.js from a CDN, no build step" }, { "file": "index.html", "lines": "755-769", "why": "share links encode assumptions in the hash" }, { "file": "index.html", "lines": "284", "why": "assumptions loaded from localStorage" }],
       "red_flags": ["Can't name any downside", "Claims data is saved to a database"],
       "follow_up": "At what point would you split it up, and what would you pull out first?"
     },
     {
       "id": "q5", "category": "code-reading", "level": "core",
-      "question": "The Monte Carlo tab gives the exact same result every time you click Run. Why, and is that a bug?",
+      "question": "The Monte Carlo tab has a Seed input. What does it do, why does the same seed always give the same result, and why is that a feature?",
       "expected_points": [
-        "It uses a seeded pseudo-random generator, rng(42), not Math.random()",
-        "Same seed gives the same sequence of shocks, so results are reproducible",
-        "It's intentional: numbers quoted in a memo can be reproduced and compared across assumption changes",
+        "The seed feeds a seeded pseudo-random generator, rng(seed) (mulberry32), not Math.random(); it defaults to 42",
+        "Same seed gives the same sequence of shocks, so results are exactly reproducible",
+        "Intentional: a number quoted in a memo can be reproduced, and changes between runs come from assumptions, not noise; changing the seed shows how stable the percentiles are",
         "Shocks are normal draws for growth, churn and a yearly price shock fed into runModel"
       ],
-      "evidence": [{ "file": "index.html", "lines": "419-425", "why": "rng(seed) and rng(42)" }, { "file": "index.html", "lines": "426-432", "why": "shocks generated and passed to runModel" }],
-      "red_flags": ["Says it's a caching bug", "Doesn't know what a seed is"],
-      "follow_up": "How would you show the user how much the P50 moves between different seeds?"
+      "evidence": [{ "file": "index.html", "lines": "534", "why": "rng(seed)" }, { "file": "index.html", "lines": "172", "why": "Seed input, default 42" }, { "file": "index.html", "lines": "541-549", "why": "seed read, shocks generated and passed to runModel" }],
+      "red_flags": ["Says it's a caching bug", "Doesn't know what a seed is", "Thinks the seed changes the assumptions"],
+      "follow_up": "If P50 Year 3 revenue moves 3% between seeds 42 and 43, what would you change before quoting it to a board?"
     },
     {
       "id": "q6", "category": "tradeoff", "level": "deep",
@@ -93,22 +93,22 @@
         "Holt-Winters is skipped unless there are enough months for seasonality (minLen + 6)",
         "Weakness: a single 6-month holdout is noisy; one split can pick the wrong model, and rolling-origin backtests would be more robust"
       ],
-      "evidence": [{ "file": "index.html", "lines": "499", "why": "mape()" }, { "file": "index.html", "lines": "505-512", "why": "train/test split and best-model selection" }],
+      "evidence": [{ "file": "index.html", "lines": "622-623", "why": "mape(), skipping zero actuals" }, { "file": "index.html", "lines": "629-636", "why": "train/test split and best-model selection" }],
       "red_flags": ["Says it picks the model with the best fit on all the data", "Can't name any weakness"],
       "follow_up": "What happens to MAPE if one of the actual months is zero?"
     },
     {
       "id": "q7", "category": "debugging", "level": "deep",
-      "question": "A user sets monthly churn to 0. Which numbers become misleading, and where in the code would you guard against it?",
+      "question": "unitEcon caps customer lifetime at 60 months. What goes wrong without that cap, and what does the app do when the cap applies?",
       "expected_points": [
-        "LTV = ARPU × gross margin ÷ churn, so zero churn makes LTV infinite",
-        "unitEcon returns Infinity, and the KPI card shows ∞ because it checks isFinite",
-        "The memo's LTV/CAC flag silently never fires, so the plan looks healthier than it is",
-        "Fix: cap the customer lifetime (e.g. 5 years) or set a minimum churn in unitEcon, and warn in the UI"
+        "LTV = ARPU × gross margin × lifetime, and lifetime is 1 ÷ churn, so low churn gives a huge LTV and zero churn gives an infinite one",
+        "An uncapped LTV makes LTV/CAC look healthy, so the memo's below-3x warning would never fire and weak acquisition hides",
+        "The cap is min(1/churn, 60 months) via LTV_CAP_MONTHS, and unitEcon returns capped: true",
+        "The memo adds a flag telling the reader LTV is capped and to check churn against cohort data"
       ],
-      "evidence": [{ "file": "index.html", "lines": "344-347", "why": "unitEcon divides by churn" }, { "file": "index.html", "lines": "359", "why": "KPI card handles Infinity as ∞" }, { "file": "index.html", "lines": "666", "why": "LTV/CAC flag" }],
-      "red_flags": ["Says the app would crash", "Fixes it only in the display layer"],
-      "follow_up": "Is there any input that can make runModel itself produce NaN?"
+      "evidence": [{ "file": "index.html", "lines": "399-408", "why": "LTV_CAP_MONTHS and unitEcon" }, { "file": "index.html", "lines": "420", "why": "LTV/CAC KPI card" }, { "file": "index.html", "lines": "791-792", "why": "LTV/CAC and capped-LTV memo flags" }],
+      "red_flags": ["Says the app would crash", "Thinks the cap is just a display limit", "Can't say why 5 years is a reasonable cap"],
+      "follow_up": "Is 60 months right for every business in the templates? How would you choose it for the consulting agency?"
     },
     {
       "id": "q8", "category": "extension", "level": "deep",
@@ -116,12 +116,12 @@
       "expected_points": [
         "Add per-product fields to FIELDS, or a products array, so inputs are generated the same way",
         "Run the customer and revenue logic per product inside runModel, then sum into the same row keys",
-        "Keep the row shape the same so periods(), charts, the P&L table and the CSV export still work",
-        "Update scenarioAssumptions and the sensitivity driver list so the flexes apply to both products"
+        "Keep the row shape the same so periods(), charts, the P&L table, CSV export and saved scenarios still work",
+        "Update scenarioAssumptions, the sensitivity drivers and unitEcon, since blended CAC and LTV now need a per-product or weighted version"
       ],
-      "evidence": [{ "file": "index.html", "lines": "225-249", "why": "FIELDS defines inputs" }, { "file": "index.html", "lines": "278-304", "why": "runModel row shape" }, { "file": "index.html", "lines": "306-316", "why": "periods() sums whatever keys rows have" }, { "file": "index.html", "lines": "396-399", "why": "scenario flexes name specific fields" }],
+      "evidence": [{ "file": "index.html", "lines": "256-280", "why": "FIELDS defines inputs" }, { "file": "index.html", "lines": "314-341", "why": "runModel row shape" }, { "file": "index.html", "lines": "343-353", "why": "periods() sums whatever keys rows have" }, { "file": "index.html", "lines": "470-473", "why": "scenario flexes name specific fields" }, { "file": "index.html", "lines": "400-408", "why": "unitEcon: LTV and blended CAC assume one product" }],
       "red_flags": ["Proposes copy-pasting the whole model", "Doesn't notice other tabs depend on row keys"],
-      "follow_up": "How would you test that the single-product case still gives exactly the same numbers?"
+      "follow_up": "How would you test that the single-product case still gives exactly the same numbers, including blended CAC?"
     }
   ]
 }
