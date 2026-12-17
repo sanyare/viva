@@ -24,14 +24,18 @@
   <!-- HOME -->
   <main id="home">
     <section class="hero">
-      <span class="pill accent">For anyone who built it with Claude, Cursor or Copilot</span>
+      <span class="pill accent long">For anyone who built it with Claude, Cursor or Copilot</span>
       <h1 style="margin-top:14px">Could you defend your project<br>in a <span class="mark">technical interview</span>?</h1>
       <p class="lede">Paste a repo. Viva reads the code, finds the design decisions you'll be asked about, and runs an 8-question oral exam. Every answer is graded against your actual code, with file and line citations. At the end you get a report you can share.</p>
+      <div id="resume" class="banner hidden" role="status" style="margin-bottom:14px">
+        <span id="resumeText"></span>
+        <span class="row" style="margin-top:8px"><button class="btn primary" id="resumeGo">Continue</button><button class="btn ghost" id="resumeDiscard">Discard</button></span>
+      </div>
       <div class="card start">
         <div class="row spread">
-          <div class="seg" id="modeSeg" role="tablist" aria-label="Mode">
-            <button class="on" data-mode="practice" role="tab">I'm the candidate</button>
-            <button data-mode="interviewer" role="tab">I'm interviewing someone</button>
+          <div class="seg" id="modeSeg" role="group" aria-label="Mode">
+            <button class="on" data-mode="practice" aria-pressed="true">I'm the candidate</button>
+            <button data-mode="interviewer" aria-pressed="false">I'm interviewing someone</button>
           </div>
           <span class="small muted" id="modeHint">Practice the questions, get graded, get a study plan.</span>
         </div>
@@ -61,13 +65,15 @@
   <main id="loading" class="hidden">
     <section class="hero">
       <h2>Reading <span id="loadingName" class="mark"></span></h2>
+      <p class="muted" style="margin:18px 0 0">What happens now, in order:</p>
       <ul class="steps" id="steps">
-        <li data-s="0"><span class="dot"></span>Fetching files and commit history</li>
-        <li data-s="1"><span class="dot"></span>Ranking the files that explain the design</li>
-        <li data-s="2"><span class="dot"></span>Claude is mapping the architecture and design decisions</li>
-        <li data-s="3"><span class="dot"></span>Writing 8 questions with rubrics and code evidence</li>
+        <li><span class="dot"></span>Fetching files and commit history</li>
+        <li><span class="dot"></span>Ranking the files that explain the design</li>
+        <li><span class="dot"></span>Claude is mapping the architecture and design decisions</li>
+        <li><span class="dot"></span>Writing 8 questions with rubrics and code evidence</li>
       </ul>
-      <p class="muted small" style="margin-top:18px">This takes about a minute for a mid-sized repo.</p>
+      <p class="muted" style="margin-top:18px"><span class="dot live"></span> Working… <span id="loadTime">0:00</span></p>
+      <p class="muted small">Most of the wait is Claude reading your code. It can take several minutes. Keep this page open.</p>
     </section>
   </main>
 
@@ -120,7 +126,7 @@
           <button class="btn primary" id="submit">Submit answer</button>
         </div>
       </div>
-      <div id="grading" class="hidden muted" style="margin-top:16px">Grading against the code…</div>
+      <div id="grading" class="hidden muted" style="margin-top:16px">Grading against the code… <span id="gradeTime">0:00</span></div>
       <div id="grade" class="grade hidden"></div>
     </div>
   </main>
@@ -129,11 +135,13 @@
   <main id="finish" class="hidden">
     <section class="hero">
       <h2>Writing your Understanding Report…</h2>
-      <p class="lede">Claude is turning your graded answers into a verdict, strengths, gaps and a study plan.</p>
+      <p class="lede" id="finishText">Claude is turning your graded answers into a verdict, strengths, gaps and a study plan.</p>
+      <div id="finishErr" class="banner error hidden" role="alert"></div>
+      <button class="btn primary hidden" id="finishRetry" style="margin-top:12px">Try again</button>
     </section>
   </main>
 
-  <footer class="foot"><span id="engine">Viva uses Claude (<span id="modelName">claude-opus-5-5</span>) to read code and grade answers.</span> Your answers are stored on the server running Viva, so self-host it if your code is private.</footer>
+  <footer class="foot"><span id="engine">Viva reads code and grades answers with Claude when it is available.</span> Your answers are stored on the server running Viva, so self-host it if your code is private.</footer>
 </div>
 <script src="/common.js"></script>
 <script src="/app.js"></script>

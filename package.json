@@ -7,7 +7,7 @@
     "start": "node server.js",
     "dev": "node --watch server.js",
     "build-sample": "node scripts/build-sample.js",
-    "test": "node scripts/selftest.mjs"
+    "test": "node scripts/selftest.mjs && node scripts/servertest.mjs"
   },
   "license": "MIT",
   "type": "module",

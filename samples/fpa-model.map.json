@@ -30,7 +30,8 @@
       ],
       "evidence": [{ "file": "index.html", "lines": "409-424", "why": "KPI cards: runway, breakeven, LTV/blended CAC" }, { "file": "index.html", "lines": "400-408", "why": "unitEcon computes blended CAC from Year 1 S&M" }, { "file": "index.html", "lines": "795-797", "why": "memo turns results into a raise/hiring recommendation" }],
       "red_flags": ["Describes it only as 'a dashboard with charts'", "Can't name a decision it supports"],
-      "follow_up": "The LTV/CAC card uses blended CAC rather than the CAC input. Why would an investor prefer that number?"
+      "follow_up": "The LTV/CAC card uses blended CAC rather than the CAC input. Why would an investor prefer that number?",
+      "follow_up_points": ["Paid CAC leaves out fixed marketing, so it makes acquisition look cheaper than it is", "Blended CAC divides all sales and marketing spend by new customers, so it shows the full cost of growth"]
     },
     {
       "id": "q2", "category": "architecture", "level": "warm-up",
@@ -43,7 +44,8 @@
       ],
       "evidence": [{ "file": "index.html", "lines": "297-307", "why": "input listener clamps the value, updates A, saves, renderAll()" }, { "file": "index.html", "lines": "822-830", "why": "renderAll re-renders only the active tab" }],
       "red_flags": ["Says a server recalculates it", "Thinks there is a framework doing reactivity"],
-      "follow_up": "Why not re-render every tab on every keystroke?"
+      "follow_up": "Why not re-render every tab on every keystroke?",
+      "follow_up_points": ["Monte Carlo reruns runModel a thousand times or more, so redoing it on every keystroke would make typing lag", "Hidden tabs aren't visible, and each one is rendered when you open it, so nothing goes stale"]
     },
     {
       "id": "q3", "category": "code-reading", "level": "core",
@@ -56,7 +58,8 @@
       ],
       "evidence": [{ "file": "index.html", "lines": "322-337", "why": "the monthly P&L to cash bridge" }, { "file": "index.html", "lines": "331-332", "why": "NOL carryforward and tax" }],
       "red_flags": ["Says cash changes by EBITDA", "Forgets working capital or capex", "Says tax is charged on every profitable month"],
-      "follow_up": "If DSO goes from 30 to 60 days, what happens to cash in the first month and why?"
+      "follow_up": "If DSO goes from 30 to 60 days, what happens to cash in the first month and why?",
+      "follow_up_points": ["Cash drops a little in month 1, because receivables grow with revenue and doubling DSO doubles that growth", "It is not a whole month of lost revenue: opening receivables are also calculated from the new DSO", "EBITDA and net income stay the same; only the timing of cash changes"]
     },
     {
       "id": "q4", "category": "tradeoff", "level": "core",
@@ -69,7 +72,8 @@
       ],
       "evidence": [{ "file": "README.md", "lines": "94-96", "why": "single file, Chart.js from a CDN, no build step" }, { "file": "index.html", "lines": "755-769", "why": "share links encode assumptions in the hash" }, { "file": "index.html", "lines": "284", "why": "assumptions loaded from localStorage" }],
       "red_flags": ["Can't name any downside", "Claims data is saved to a database"],
-      "follow_up": "At what point would you split it up, and what would you pull out first?"
+      "follow_up": "At what point would you split it up, and what would you pull out first?",
+      "follow_up_points": ["Split when several people edit it, when it needs automated tests, or when another app needs the model", "Pull out the pure model functions first (runModel, periods, unitEcon), because they don't touch the page and are easy to test"]
     },
     {
       "id": "q5", "category": "code-reading", "level": "core",
@@ -82,7 +86,8 @@
       ],
       "evidence": [{ "file": "index.html", "lines": "534", "why": "rng(seed)" }, { "file": "index.html", "lines": "172", "why": "Seed input, default 42" }, { "file": "index.html", "lines": "541-549", "why": "seed read, shocks generated and passed to runModel" }],
       "red_flags": ["Says it's a caching bug", "Doesn't know what a seed is", "Thinks the seed changes the assumptions"],
-      "follow_up": "If P50 Year 3 revenue moves 3% between seeds 42 and 43, what would you change before quoting it to a board?"
+      "follow_up": "If P50 Year 3 revenue moves 3% between seeds 42 and 43, what would you change before quoting it to a board?",
+      "follow_up_points": ["A 3% gap between seeds is sampling noise, so raise the number of runs (the app allows up to 10,000)", "Quote a rounded P10 to P90 range instead of one exact number", "Try several seeds and check that the gap shrinks before quoting it"]
     },
     {
       "id": "q6", "category": "tradeoff", "level": "deep",
@@ -95,7 +100,8 @@
       ],
       "evidence": [{ "file": "index.html", "lines": "622-623", "why": "mape(), skipping zero actuals" }, { "file": "index.html", "lines": "629-636", "why": "train/test split and best-model selection" }],
       "red_flags": ["Says it picks the model with the best fit on all the data", "Can't name any weakness"],
-      "follow_up": "What happens to MAPE if one of the actual months is zero?"
+      "follow_up": "What happens to MAPE if one of the actual months is zero?",
+      "follow_up_points": ["Percentage error divides by the actual, so a zero month is undefined", "mape() filters out months with a zero actual and averages the rest", "If every holdout month is zero it returns Infinity, so the score can't rank the models"]
     },
     {
       "id": "q7", "category": "debugging", "level": "deep",
@@ -108,7 +114,8 @@
       ],
       "evidence": [{ "file": "index.html", "lines": "399-408", "why": "LTV_CAP_MONTHS and unitEcon" }, { "file": "index.html", "lines": "420", "why": "LTV/CAC KPI card" }, { "file": "index.html", "lines": "791-792", "why": "LTV/CAC and capped-LTV memo flags" }],
       "red_flags": ["Says the app would crash", "Thinks the cap is just a display limit", "Can't say why 5 years is a reasonable cap"],
-      "follow_up": "Is 60 months right for every business in the templates? How would you choose it for the consulting agency?"
+      "follow_up": "Is 60 months right for every business in the templates? How would you choose it for the consulting agency?",
+      "follow_up_points": ["The consulting template has 4% monthly churn, so lifetime is 25 months and the cap never applies", "Choose the cap from how long clients really stay, using cohort or contract renewal data", "With only 14 starting clients the churn estimate is shaky, so a shorter, cautious cap is safer"]
     },
     {
       "id": "q8", "category": "extension", "level": "deep",
@@ -121,7 +128,8 @@
       ],
       "evidence": [{ "file": "index.html", "lines": "256-280", "why": "FIELDS defines inputs" }, { "file": "index.html", "lines": "314-341", "why": "runModel row shape" }, { "file": "index.html", "lines": "343-353", "why": "periods() sums whatever keys rows have" }, { "file": "index.html", "lines": "470-473", "why": "scenario flexes name specific fields" }, { "file": "index.html", "lines": "400-408", "why": "unitEcon: LTV and blended CAC assume one product" }],
       "red_flags": ["Proposes copy-pasting the whole model", "Doesn't notice other tabs depend on row keys"],
-      "follow_up": "How would you test that the single-product case still gives exactly the same numbers, including blended CAC?"
+      "follow_up": "How would you test that the single-product case still gives exactly the same numbers, including blended CAC?",
+      "follow_up_points": ["Run the old and new versions with the same inputs and compare every row key for all 36 months", "Set the second product to zero and check that unitEcon returns the same LTV, blended CAC and ratio", "Save the expected results for the defaults and templates as a regression test"]
     }
   ]
 }

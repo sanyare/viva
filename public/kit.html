@@ -24,6 +24,7 @@
 <script src="/common.js"></script>
 <script>
 const sid = new URLSearchParams(location.search).get("id");
+wireCites($("#out"), () => sid);
 api(`/api/session?id=${encodeURIComponent(sid)}&kit=1`).then(S => {
   document.title = `${S.project.name}: Interviewer Kit · Viva`;
   const h = S.history;

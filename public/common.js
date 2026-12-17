@@ -12,8 +12,41 @@ async function api(path, body) {
 const LEVEL_PILL = { "warm-up": "", core: "accent", deep: "bad" };
 const VERDICT_PILL = { strong: "good", solid: "good", partial: "warn", weak: "bad", "no-answer": "bad" };
 const pips = n => `<span class="pips" aria-label="${n} of 4">${[0, 1, 2, 3].map(i => `<i class="${i < n ? "f" : ""}"></i>`).join("")}</span>`;
-const cite = e => `<span class="cite">${esc(e.file)}:${esc(e.lines)}${e.why ? ` <em>${esc(e.why)}</em>` : ""}</span>`;
-const fmtTime = s => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, "0")}`;
+const cite = e => `<button type="button" class="cite" aria-expanded="false" data-file="${esc(e.file)}" data-lines="${esc(e.lines)}">${esc(e.file)}:${esc(e.lines)}${e.why ? ` <em>${esc(e.why)}</em>` : ""}</button>`;
+const fmtTime = s => { const n = Math.max(0, Math.round(+s || 0)); return `${Math.floor(n / 60)}:${String(n % 60).padStart(2, "0")}`; };
+/** Index of the first question without an answer, or -1. */
+const nextUnanswered = (questions, answers) => questions.findIndex(q => !answers?.[q.id]);
+/** Writes the running time into el every half second. Returns a function that stops it. */
+function elapsed(el) {
+  const t0 = Date.now();
+  el.textContent = fmtTime(0);
+  const t = setInterval(() => { el.textContent = fmtTime((Date.now() - t0) / 1000); }, 500);
+  return () => clearInterval(t);
+}
+
+/** Numbered code for a /api/code reply; the cited lines are highlighted. */
+function codeHtml(c) {
+  return `<pre tabindex="0">${c.lines.map((t, i) => { const n = c.from + i;
+    return `<span class="ln${n >= c.start && n <= c.end ? " hit" : ""}"><i>${n}</i>${esc(t)}</span>`; }).join("")}${c.cut ? '<span class="ln"><i></i>Only the first 200 lines are shown.</span>' : ""}</pre>`;
+}
+/** Click a citation button to open its code right below it; click again to close. */
+function wireCites(root, getId) {
+  root.addEventListener("click", async e => {
+    const b = e.target.closest("button.cite");
+    if (!b || !root.contains(b)) return;
+    if (b.dataset.busy) return;
+    const open = b.nextElementSibling;
+    if (open?.classList.contains("codebox")) { open.remove(); b.setAttribute("aria-expanded", "false"); return; }
+    b.dataset.busy = "1";
+    let html;
+    try {
+      const c = await api(`/api/code?id=${encodeURIComponent(getId())}&file=${encodeURIComponent(b.dataset.file)}&lines=${encodeURIComponent(b.dataset.lines)}`);
+      html = `<div class="codebox">${codeHtml(c)}</div>`;
+    } catch (err) { html = `<div class="codebox"><p class="small">${esc(err.message)}</p></div>`; }
+    delete b.dataset.busy;
+    b.insertAdjacentHTML("afterend", html); b.setAttribute("aria-expanded", "true");
+  });
+}
 
 // theme toggle: system by default, remembered per browser
 (function theme() {

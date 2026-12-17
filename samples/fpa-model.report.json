@@ -74,7 +74,8 @@
      "lines": "795-797",
      "why": "memo turns results into a raise/hiring recommendation"
     }
-   ]
+   ],
+   "follow_up": "The LTV/CAC card uses blended CAC rather than the CAC input. Why would an investor prefer that number?"
   },
   {
    "id": "q2",
@@ -106,7 +107,8 @@
      "lines": "822-830",
      "why": "renderAll re-renders only the active tab"
     }
-   ]
+   ],
+   "follow_up": "Why not re-render every tab on every keystroke?"
   },
   {
    "id": "q3",
@@ -138,7 +140,8 @@
      "lines": "331-332",
      "why": "NOL carryforward and tax"
     }
-   ]
+   ],
+   "follow_up": "If DSO goes from 30 to 60 days, what happens to cash in the first month and why?"
   },
   {
    "id": "q4",
@@ -175,7 +178,8 @@
      "lines": "284",
      "why": "assumptions loaded from localStorage"
     }
-   ]
+   ],
+   "follow_up": "At what point would you split it up, and what would you pull out first?"
   },
   {
    "id": "q5",
@@ -211,7 +215,8 @@
      "lines": "541-549",
      "why": "seed read, shocks generated and passed to runModel"
     }
-   ]
+   ],
+   "follow_up": "If P50 Year 3 revenue moves 3% between seeds 42 and 43, what would you change before quoting it to a board?"
   },
   {
    "id": "q6",
@@ -243,7 +248,8 @@
      "lines": "629-636",
      "why": "train/test split and best-model selection"
     }
-   ]
+   ],
+   "follow_up": "What happens to MAPE if one of the actual months is zero?"
   },
   {
    "id": "q7",
@@ -282,7 +288,8 @@
      "lines": "791-792",
      "why": "LTV/CAC and capped-LTV memo flags"
     }
-   ]
+   ],
+   "follow_up": "Is 60 months right for every business in the templates? How would you choose it for the consulting agency?"
   },
   {
    "id": "q8",
@@ -330,7 +337,8 @@
      "lines": "400-408",
      "why": "unitEcon: LTV and blended CAC assume one product"
     }
-   ]
+   ],
+   "follow_up": "How would you test that the single-product case still gives exactly the same numbers, including blended CAC?"
   }
  ],
  "summary": {

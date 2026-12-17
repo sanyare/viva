@@ -17,7 +17,7 @@ const verdict = ["no-answer", "weak", "partial", "solid", "strong"];
 const rows = map.questions.map(q => {
   const x = A[q.id], missed = x.miss || (x.s === 4 ? [] : q.expected_points.slice(-1));
   return { id: q.id, category: q.category, level: q.level, question: q.question, answer: x.a, seconds: x.t, pasted: false,
-    score: x.s, verdict: verdict[x.s], hit: q.expected_points.filter(p => !missed.includes(p)), missed, incorrect: x.wrong || [], read_next: q.evidence };
+    score: x.s, verdict: verdict[x.s], hit: q.expected_points.filter(p => !missed.includes(p)), missed, incorrect: x.wrong || [], read_next: q.evidence, follow_up: q.follow_up };
 });
 const total = rows.reduce((s, r) => s + r.score, 0);
 const report = {
