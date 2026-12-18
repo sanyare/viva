@@ -5,9 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Viva: defend the code you shipped</title>
 <meta name="description" content="An AI oral exam for code you built with AI. Repo-grounded questions, answers graded against your actual code, and a shareable Understanding Report.">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23d9482b'/><path d='M8 9l8 15 8-15' stroke='white' stroke-width='3.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='4' fill='%23d3e2f0'/><path d='M8 9l8 15 8-15' stroke='%2312203a' stroke-width='3.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/><circle cx='26' cy='24' r='2.6' fill='%23c4202e'/></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Besley:ital,wght@0,400..900;1,400..900&family=IBM+Plex+Mono:wght@400;500&family=Libre+Franklin:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
@@ -23,71 +24,138 @@
 
   <!-- HOME -->
   <main id="home">
-    <section class="hero">
-      <span class="pill accent long">For anyone who built it with Claude, Cursor or Copilot</span>
-      <h1 style="margin-top:14px">Could you defend your project<br>in a <span class="mark">technical interview</span>?</h1>
-      <p class="lede">Paste a repo. Viva reads the code, finds the design decisions you'll be asked about, and runs an 8-question oral exam. Every answer is graded against your actual code, with file and line citations. At the end you get a report you can share.</p>
-      <div id="resume" class="banner hidden" role="status" style="margin-bottom:14px">
-        <span id="resumeText"></span>
-        <span class="row" style="margin-top:8px"><button class="btn primary" id="resumeGo">Continue</button><button class="btn ghost" id="resumeDiscard">Discard</button></span>
+    <section class="cover">
+      <div>
+        <h1>Could you defend your project in a technical interview?</h1>
+        <p class="lede">Paste a repo. Viva reads the code, finds the design decisions you'll be asked about, and runs an 8-question oral exam. Every answer is graded against your actual code, with file and line citations. At the end you get a report you can share.</p>
+        <p class="pill long" style="margin-top:14px">For anyone who built it with Claude, Cursor or Copilot.</p>
       </div>
-      <div class="card start">
-        <div class="row spread">
-          <div class="seg" id="modeSeg" role="group" aria-label="Mode">
-            <button class="on" data-mode="practice" aria-pressed="true">I'm the candidate</button>
-            <button data-mode="interviewer" aria-pressed="false">I'm interviewing someone</button>
+      <div>
+        <div id="resume" class="banner hidden" role="status" style="margin-bottom:14px">
+          <span id="resumeText"></span>
+          <span class="row" style="margin-top:10px"><button class="btn primary" id="resumeGo">Continue</button><button class="btn ghost" id="resumeDiscard">Discard</button></span>
+        </div>
+        <div class="card start">
+          <div class="field">
+            <span class="field-label" id="modeLabel">Who is this for?</span>
+            <div class="seg" id="modeSeg" role="group" aria-labelledby="modeLabel">
+              <button class="on" data-mode="practice" aria-pressed="true">I'm the candidate</button>
+              <button data-mode="interviewer" aria-pressed="false">I'm interviewing someone</button>
+            </div>
+            <span class="small muted" id="modeHint">Practice the questions, get graded, get a study plan.</span>
           </div>
-          <span class="small muted" id="modeHint">Practice the questions, get graded, get a study plan.</span>
-        </div>
-        <div class="inputrow">
-          <input type="text" id="source" placeholder="https://github.com/you/your-project" autocomplete="off" spellcheck="false" aria-label="GitHub URL or local folder">
-          <button class="btn primary" id="go">Start the viva →</button>
-        </div>
-        <input type="text" id="code" class="hidden" placeholder="Access code (ask the owner of this Viva)" autocomplete="off" aria-label="Access code">
-        <div class="small muted" id="sourceHint">Public GitHub repos work anywhere. When Viva runs on your laptop, a local folder path like <code>~/Projects/my-app</code> works too.</div>
-        <div id="statusBanner" class="banner hidden"></div>
-        <div id="err" class="banner error hidden" role="alert"></div>
-        <div class="alts">
-          <button class="btn ghost" id="demo">▶ Try the demo: an FP&amp;A forecasting app</button>
-          <a class="btn ghost" href="/r/sample">See a finished report</a>
+          <div class="field">
+            <label for="source">Repository</label>
+            <div class="inputrow">
+              <input type="text" id="source" placeholder="https://github.com/you/your-project" autocomplete="off" spellcheck="false" aria-describedby="sourceHint">
+              <input type="text" id="code" class="hidden" placeholder="Access code (ask the owner of this Viva)" autocomplete="off" aria-label="Access code">
+            </div>
+            <div class="small muted" id="sourceHint">Public GitHub repos work anywhere. When Viva runs on your laptop, a local folder path like <code>~/Projects/my-app</code> works too.</div>
+          </div>
+          <div id="statusBanner" class="banner hidden"></div>
+          <div id="err" class="banner error hidden" role="alert"></div>
+          <button class="btn primary" id="go">Start the viva</button>
+          <div class="alts">
+            <span>No repo to hand?</span>
+            <button class="linkbtn" id="demo">Try the demo: an FP&amp;A forecasting app</button>
+            <a class="linkbtn" href="/r/sample">See a finished report</a>
+          </div>
         </div>
       </div>
     </section>
 
-    <section class="how">
-      <div class="card"><div class="n">01 · READ</div><h3>It maps your repo</h3><p>Ranks the files that explain the design, numbers every line, and pulls the commit history.</p></div>
-      <div class="card"><div class="n">02 · ASK</div><h3>It asks what interviewers ask</h3><p>Why it's built this way, what breaks if X changes, how you'd extend it. Questions come from your code, not a question bank.</p></div>
-      <div class="card"><div class="n">03 · GRADE</div><h3>It grades with receipts</h3><p>A 0–4 score per answer, the points you missed, the model answer, and the exact lines to reread.</p></div>
+    <section class="band">
+      <h2>Every mark comes with the lines that earned it.</h2>
+      <div class="marked">
+        <ol class="how">
+          <li><h3>It maps your repo</h3><p>Ranks the files that explain the design, numbers every line, and pulls the commit history.</p></li>
+          <li><h3>It asks what interviewers ask</h3><p>Why it's built this way, what breaks if X changes, how you'd extend it. Questions come from your code, not a question bank.</p></li>
+          <li><h3>It grades with receipts</h3><p>A 0–4 score per answer, the points you missed, the model answer, and the exact lines to reread.</p></li>
+        </ol>
+        <figure class="specimen">
+          <div class="card sheet">
+            <div class="sheet-margin" aria-hidden="true">Q3</div>
+            <p class="question">In the core model, how does a month of revenue turn into the change in the cash balance? What sits between EBITDA and cash, and how are taxes worked out?</p>
+            <p class="answered"><b>The answer</b>Revenue is customers times price. Take off COGS to get gross profit, then sales and marketing, payroll and other opex, which gives EBITDA. Then D&amp;A to get EBIT, and tax, but only once the losses carried forward from earlier months are used up. Cash isn't EBITDA: free cash flow adds D&amp;A back and subtracts capex, and then the fundraise lands in its month.</p>
+            <div class="grade" style="margin-top:0">
+              <div class="score"><b class="inked" aria-label="Score 3 of 4">3/4<svg viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M18 34C12 14 44 3 70 8c24 5 30 30 6 42-22 10-58 8-68-10C2 28 20 10 46 7"/></svg></b><span class="pips" aria-hidden="true"><i class="f"></i><i class="f"></i><i class="f"></i><i></i></span><span class="pill good">solid</span></div>
+              <div class="points">
+                <div class="hit"><h4>Covered</h4><ul><li>Revenue to EBITDA, line by line</li><li>Tax only after the loss carryforward is used up</li><li>Cash adds free cash flow plus the fundraise</li></ul></div>
+                <div class="miss"><h4>Missed</h4><ul><li>The change in working capital: receivables from DSO sit between net income and cash</li></ul></div>
+              </div>
+              <div>
+                <h4 style="margin-bottom:6px">Reread</h4>
+                <span class="cite">index.html:331-332 <em>NOL carryforward and tax</em></span>
+                <div class="codebox" tabindex="0" role="group" aria-label="index.html lines 330 to 333"><pre><span class="ln"><i>330</i>    const da = rev*a.daPct/100, ebit = ebitda-da;</span><span class="ln hit"><i>331</i>    const taxable = Math.max(0, ebit-nol); nol = Math.max(0, nol-ebit);   // losses carry forward (NOL) and shield later profit</span><span class="ln hit"><i>332</i>    const tax = taxable*a.taxRate/100, ni = ebit-tax;</span><span class="ln"><i>333</i>    const newAr = rev*(a.dso/30), dNwc = newAr-ar; ar = newAr;</span></pre></div>
+              </div>
+            </div>
+          </div>
+          <figcaption>Question 3 of the <a href="/r/sample">sample report</a>, shortened. The answer is illustrative; the code is the real FP&amp;A Forecast Lab project.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="band">
+      <h2>Two sides of the same table.</h2>
+      <div class="sides">
+        <div>
+          <h3>If you built it</h3>
+          <ul>
+            <li>Eight questions drawn from your own code, answered by typing or speaking.</li>
+            <li>A score, the points you missed and a model answer once you submit or skip. An optional follow-up, graded but not scored.</li>
+            <li>A report with a study plan and the files to reread, on a link you can share.</li>
+          </ul>
+          <a class="linkbtn" href="/r/sample">Read the sample report</a>
+        </div>
+        <div>
+          <h3>If you're interviewing</h3>
+          <ul>
+            <li>The design decisions the candidate should be able to defend.</li>
+            <li>For each question: what a strong answer covers, red flags, and a follow-up.</li>
+            <li>Every expected point cites the code it comes from, so you can check it first. It prints.</li>
+          </ul>
+          <a class="linkbtn" href="/kit?id=demo">Open the demo interviewer kit</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="band plain">
+      <h2>What a report doesn't prove.</h2>
+      <div>
+        <p>A report shows how well someone explained a codebase in a timed exam. It is evidence of understanding, not proof of authorship. Viva records the time per answer and whether text was pasted, and prints both on the report.</p>
+        <p>For a hiring decision, pair it with a live conversation.</p>
+        <p class="small muted" style="margin-top:22px">One Node server, two dependencies, no database. <a href="/case-study.html">Read the case study</a> or <a href="https://github.com/sanyare/viva">see the source on GitHub</a>.</p>
+      </div>
     </section>
   </main>
 
   <!-- LOADING -->
-  <main id="loading" class="hidden">
+  <main id="loading" class="hidden stage">
     <section class="hero">
       <h2>Reading <span id="loadingName" class="mark"></span></h2>
-      <p class="muted" style="margin:18px 0 0">What happens now, in order:</p>
+      <p class="muted" style="margin:26px 0 0">What happens now, in order:</p>
       <ul class="steps" id="steps">
         <li><span class="dot"></span>Fetching files and commit history</li>
         <li><span class="dot"></span>Ranking the files that explain the design</li>
         <li><span class="dot"></span>Claude is mapping the architecture and design decisions</li>
         <li><span class="dot"></span>Writing 8 questions with rubrics and code evidence</li>
       </ul>
-      <p class="muted" style="margin-top:18px"><span class="dot live"></span> Working… <span id="loadTime">0:00</span></p>
+      <p style="margin:22px 0 6px"><span class="dot live"></span> Working… <span class="timer" id="loadTime">0:00</span></p>
       <p class="muted small">Most of the wait is Claude reading your code. It can take several minutes. Keep this page open.</p>
     </section>
   </main>
 
   <!-- OVERVIEW -->
-  <main id="overview" class="hidden">
-    <section class="hero" style="padding-bottom:10px">
-      <span class="pill" id="ovDemo">Demo</span>
-      <h2 id="ovName" style="margin-top:10px"></h2>
-      <p class="lede" id="ovOneLiner" style="margin:10px 0 18px"></p>
+  <main id="overview" class="hidden stage">
+    <section class="hero">
+      <span class="pill warn" id="ovDemo">Demo</span>
+      <h2 id="ovName" style="margin-top:12px;font-size:clamp(32px,4.4vw,52px)"></h2>
+      <p class="lede" id="ovOneLiner"></p>
     </section>
     <div class="grid2">
       <div class="card">
         <h3>What Viva read</h3>
-        <dl class="kv" id="ovFacts" style="margin-top:12px"></dl>
+        <dl class="kv" id="ovFacts" style="margin-top:14px"></dl>
       </div>
       <div class="card">
         <h3>Architecture it found</h3>
@@ -95,30 +163,31 @@
       </div>
     </div>
     <div class="card section">
-      <div class="row spread">
+      <div class="row spread" style="flex-wrap:nowrap;gap:24px">
         <div>
           <h3>8 questions, about a minute each</h3>
-          <p class="muted small" style="margin:6px 0 0">Answer like you're talking to an interviewer. Typing or speaking both work. Viva records time per answer and whether text was pasted. Both appear on your report, so answer in your own words.</p>
+          <p class="muted small" style="margin:8px 0 0;max-width:44em">Answer like you're talking to an interviewer. Typing or speaking both work. Viva records time per answer and whether text was pasted. Both appear on your report, so answer in your own words.</p>
         </div>
-        <button class="btn primary" id="begin">Begin →</button>
+        <button class="btn primary" id="begin" style="flex:none">Begin</button>
       </div>
     </div>
   </main>
 
   <!-- EXAM -->
-  <main id="exam" class="hidden">
-    <div class="row spread" style="margin-top:20px">
-      <span class="small muted" id="qCount"></span>
+  <main id="exam" class="hidden stage">
+    <div class="exambar">
+      <span id="qCount"></span>
       <span class="timer" id="timer">0:00</span>
     </div>
     <div class="progress"><i id="bar" style="width:0"></i></div>
-    <div class="card">
+    <div class="card sheet">
+      <div class="sheet-margin" aria-hidden="true">Q<span id="qNo"></span></div>
       <div class="qmeta" id="qMeta"></div>
       <p class="question" id="qText"></p>
       <textarea id="answer" placeholder="Talk it through: what it does, why it's built that way, where in the code…" aria-label="Your answer"></textarea>
       <div class="answerbar">
         <div class="row">
-          <button class="btn" id="mic" title="Answer out loud">🎙 Speak</button>
+          <button class="btn mic" id="mic" title="Answer out loud">Speak</button>
           <span class="small muted" id="wc">0 words</span>
         </div>
         <div class="row">
@@ -126,22 +195,22 @@
           <button class="btn primary" id="submit">Submit answer</button>
         </div>
       </div>
-      <div id="grading" class="hidden muted" style="margin-top:16px">Grading against the code… <span id="gradeTime">0:00</span></div>
+      <div id="grading" class="hidden muted" style="margin-top:18px"><span class="dot live"></span> Grading against the code… <span class="timer" id="gradeTime">0:00</span></div>
       <div id="grade" class="grade hidden"></div>
     </div>
   </main>
 
   <!-- FINISH -->
-  <main id="finish" class="hidden">
+  <main id="finish" class="hidden stage">
     <section class="hero">
       <h2>Writing your Understanding Report…</h2>
       <p class="lede" id="finishText">Claude is turning your graded answers into a verdict, strengths, gaps and a study plan.</p>
-      <div id="finishErr" class="banner error hidden" role="alert"></div>
-      <button class="btn primary hidden" id="finishRetry" style="margin-top:12px">Try again</button>
+      <div id="finishErr" class="banner error hidden" role="alert" style="margin-top:18px"></div>
+      <button class="btn primary hidden" id="finishRetry" style="margin-top:14px">Try again</button>
     </section>
   </main>
 
-  <footer class="foot"><span id="engine">Viva reads code and grades answers with Claude when it is available.</span> Your answers are stored on the server running Viva, so self-host it if your code is private.</footer>
+  <footer class="foot"><p><span id="engine">Viva reads code and grades answers with Claude when it is available.</span> Your answers are stored on the server running Viva, so self-host it if your code is private.</p></footer>
 </div>
 <script src="/common.js"></script>
 <script src="/app.js"></script>

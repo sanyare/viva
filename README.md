@@ -12,7 +12,7 @@ Built with Claude (`claude-opus-5-5`), through the official Anthropic SDK or thr
 |---|---|---|
 | ![grade](public/screenshots/02-grade.png) | ![report](public/screenshots/03-report.png) | ![kit](public/screenshots/04-kit.png) |
 
-> Screenshots come from the built-in demo (my FP&A forecasting app). The grade card shows the offline demo grader, which runs when no Claude engine is available. With an API key or Claude Code, Claude grades every answer. The screenshots predate follow-up answers and the code view.
+> Screenshots come from the built-in demo (my FP&A forecasting app). The grade card shows the offline demo grader, which runs when no Claude engine is available. With an API key or Claude Code, Claude grades every answer.
 
 ---
 

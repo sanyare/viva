@@ -12,6 +12,8 @@ async function api(path, body) {
 const LEVEL_PILL = { "warm-up": "", core: "accent", deep: "bad" };
 const VERDICT_PILL = { strong: "good", solid: "good", partial: "warn", weak: "bad", "no-answer": "bad" };
 const pips = n => `<span class="pips" aria-label="${n} of 4">${[0, 1, 2, 3].map(i => `<i class="${i < n ? "f" : ""}"></i>`).join("")}</span>`;
+/** A mark in the examiner's red pen, circled. */
+const inked = s => `<b class="inked">${esc(s)}<svg viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M18 34C12 14 44 3 70 8c24 5 30 30 6 42-22 10-58 8-68-10C2 28 20 10 46 7"/></svg></b>`;
 const cite = e => `<button type="button" class="cite" aria-expanded="false" data-file="${esc(e.file)}" data-lines="${esc(e.lines)}">${esc(e.file)}:${esc(e.lines)}${e.why ? ` <em>${esc(e.why)}</em>` : ""}</button>`;
 const fmtTime = s => { const n = Math.max(0, Math.round(+s || 0)); return `${Math.floor(n / 60)}:${String(n % 60).padStart(2, "0")}`; };
 /** Index of the first question without an answer, or -1. */

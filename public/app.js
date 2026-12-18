@@ -42,7 +42,7 @@ $("#modeSeg").addEventListener("click", e => {
   $("#modeHint").textContent = mode === "practice"
     ? "Practice the questions, get graded, get a study plan."
     : "Get an interviewer kit: questions, what a good answer covers, red flags and follow-ups.";
-  $("#go").textContent = mode === "practice" ? "Start the viva →" : "Build interviewer kit →";
+  $("#go").textContent = mode === "practice" ? "Start the viva" : "Build interviewer kit";
 });
 
 $("#source").addEventListener("keydown", e => { if (e.key === "Enter") $("#go").click(); });
@@ -116,10 +116,10 @@ function overview() {
   $("#ovArch").innerHTML = S.architecture.map(a => `<div class="comp"><b>${esc(a.component)}</b><span class="muted small">${esc(a.purpose)}</span></div>`).join("");
   const allDone = nextUnanswered(S.questions, S.answers) === -1;
   if (allDone) {
-    $("#begin").textContent = S.reportId ? "See your report →" : "Get your report →";
+    $("#begin").textContent = S.reportId ? "See your report" : "Get your report";
     $("#begin").onclick = () => { if (S.reportId) location.href = `/r/${encodeURIComponent(S.reportId)}`; else finish(); };
   } else {
-    $("#begin").textContent = "Begin →";
+    $("#begin").textContent = "Begin";
     $("#begin").onclick = () => { idx = Math.max(0, nextUnanswered(S.questions, S.answers)); question(); show("exam"); };
   }
   history.replaceState(null, "", "/?exam=" + encodeURIComponent(S.id));
@@ -131,6 +131,7 @@ function overview() {
 function question() {
   const q = S.questions[idx];
   $("#qCount").textContent = `Question ${idx + 1} of ${S.questions.length}`;
+  $("#qNo").textContent = idx + 1;
   $("#bar").style.width = `${(idx / S.questions.length) * 100}%`;
   $("#qMeta").innerHTML = `<span class="pill">${esc(q.category)}</span><span class="pill ${LEVEL_PILL[q.level] || ""}">${esc(q.level)}</span>`;
   $("#qText").textContent = q.question;
@@ -178,7 +179,7 @@ const list = (items, empty) => items?.length ? `<ul>${items.map(x => `<li>${esc(
 /** The graded part, shared by the main answer and the follow-up. */
 function resultHtml(g) {
   return `
-    <div class="score">${pips(g.score)}<b>${g.score}/4</b><span class="pill ${VERDICT_PILL[g.verdict] || ""}">${esc(g.verdict)}</span>
+    <div class="score">${inked(`${g.score}/4`)}${pips(g.score)}<span class="pill ${VERDICT_PILL[g.verdict] || ""}">${esc(g.verdict)}</span>
       ${g.offline ? '<span class="small muted">offline demo grader</span>' : ""}</div>
     <p style="margin:0">${esc(g.feedback)}</p>
     <div class="points">
@@ -201,16 +202,16 @@ function renderGrade(entry) {
       ${canFollow ? `<p class="muted small" style="margin:8px 0">Optional. It's graded, but it doesn't change your score.</p>
         <div id="fuArea">${entry.followup ? followupResult(entry.followup) : `<button class="btn" id="fuOpen">Answer the follow-up</button>
           <div id="fuBox" class="hidden">
-            <textarea id="fuAnswer" placeholder="Answer the follow-up the way you would out loud…" aria-label="Your follow-up answer"></textarea>
+            <textarea id="fuAnswer" style="min-height:120px;margin-top:6px" placeholder="Answer the follow-up the way you would out loud…" aria-label="Your follow-up answer"></textarea>
             <div class="answerbar">
-              <div class="row"><button class="btn" id="fuMic" type="button" title="Answer out loud">🎙 Speak</button><span class="small muted" id="fuWc">0 words</span></div>
+              <div class="row"><button class="btn mic" id="fuMic" type="button" title="Answer out loud">Speak</button><span class="small muted" id="fuWc">0 words</span></div>
               <button class="btn primary" id="fuSubmit">Submit follow-up</button>
             </div>
-            <div id="fuGrading" class="hidden muted" style="margin-top:12px">Grading against the code… <span id="fuTime">0:00</span></div>
+            <div id="fuGrading" class="hidden muted" style="margin-top:12px"><span class="dot live"></span> Grading against the code… <span id="fuTime">0:00</span></div>
             <div id="fuErr" class="banner error hidden" role="alert" style="margin-top:12px"></div>
           </div>`}</div>` : ""}
     </div>
-    <div class="row" style="justify-content:flex-end"><button class="btn primary" id="next">${last ? "Finish & get report →" : "Next question →"}</button></div>`;
+    <div class="row" style="justify-content:flex-end"><button class="btn primary" id="next">${last ? "Finish and get the report" : "Next question"}</button></div>`;
   $("#grade").classList.remove("hidden");
   $("#next").onclick = () => {
     stopMic();
@@ -266,7 +267,7 @@ $("#finishRetry").onclick = finish;
 // Each answer box has its own button and state; only one recording runs at a time.
 function stopMic() {
   if (rec) { const r = rec; rec = null; r.stop(); }
-  if (recBtn) { recBtn.textContent = "🎙 Speak"; recBtn = null; }
+  if (recBtn) { recBtn.textContent = "Speak"; recBtn = null; }
 }
 function wireMic(btn, ta, state) {
   if (!SR) { btn.classList.add("hidden"); return; }
@@ -284,6 +285,6 @@ function wireMic(btn, ta, state) {
       ta.value = (base ? base + " " : "") + said.trim(); ta.dispatchEvent(new Event("input"));
     };
     r.onend = () => { if (rec === r) stopMic(); };
-    r.start(); btn.textContent = "■ Stop";
+    r.start(); btn.textContent = "Stop";
   };
 }

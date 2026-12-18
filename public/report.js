@@ -3,7 +3,7 @@ const CATS = ["purpose", "architecture", "tradeoff", "code-reading", "debugging"
 const LEVEL_TONE = { "owns it": "good", "mostly owns it": "good", "partial understanding": "warn", "surface-level": "bad" };
 
 $("#copy").onclick = async () => {
-  try { await navigator.clipboard.writeText(location.href); $("#copy").textContent = "Copied ✓"; }
+  try { await navigator.clipboard.writeText(location.href); $("#copy").textContent = "Copied"; }
   catch { prompt("Copy this link:", location.href); }
   setTimeout(() => { $("#copy").textContent = "Copy link"; }, 1600);
 };
@@ -29,20 +29,21 @@ function render(R) {
   const list = xs => `<ul class="list">${(xs || []).map(x => `<li>${esc(x)}</li>`).join("")}</ul>`;
 
   $("#out").innerHTML = `
-  ${demo ? `<div class="banner" style="margin:6px 0 16px">Demo report. These answers and grades came from the demo in someone's browser, so nobody has verified them.</div>` : ""}
-  ${R.sample ? `<div class="banner" style="margin:6px 0 16px">Sample report. These are illustrative answers from a practice run on the FP&amp;A Forecast Lab project, graded against its real code.</div>` : ""}
-  <section class="card reporthead">
+  ${demo ? `<div class="banner" style="margin:28px 0 0">Demo report. These answers and grades came from the demo in someone's browser, so nobody has verified them.</div>` : ""}
+  ${R.sample ? `<div class="banner" style="margin:28px 0 0">Sample report. These are illustrative answers from a practice run on the FP&amp;A Forecast Lab project, graded against its real code.</div>` : ""}
+  <article class="card report">
+  <section class="reporthead">
     <div>
       <span class="pill ${LEVEL_TONE[s.level] || ""}">${esc(s.level)}</span>
-      <h1 style="font-size:clamp(28px,4.4vw,40px);margin:12px 0 8px">${esc(R.project.name)}</h1>
-      <p style="font:500 19px/1.4 var(--serif);margin:0 0 12px">${esc(s.headline)}</p>
+      <h1>${esc(R.project.name)}</h1>
+      <p class="headline">${esc(s.headline)}</p>
       <p class="muted small" style="margin:0">${esc(R.source)} · ${new Date(R.created).toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" })} · graded by ${demo ? "demo, not verified" : esc(R.model)}</p>
     </div>
     <div class="ring" style="--p:${Number(R.score) || 0}"><div><p><b>${esc(R.score)}</b><span>of 100</span></p></div></div>
   </section>
 
   <div class="grid2 section">
-    <div class="card"><h3>By skill</h3><div class="bars" style="margin-top:12px">
+    <div class="card"><h3>By skill</h3><div class="bars" style="margin-top:16px">
       ${byCat.map(b => `<div class="bar"><span>${esc(b.c)}</span><span class="t"><i style="width:${b.v}%"></i></span><span class="v">${b.v}%</span></div>`).join("")}
     </div></div>
     <div class="card"><h3>Integrity signals</h3>
@@ -66,7 +67,7 @@ function render(R) {
       <thead><tr><th>#</th><th>Question</th><th>Score</th><th>Time</th><th>Missed</th></tr></thead>
       <tbody>${R.rows.map((r, i) => `<tr>
         <td class="muted">${i + 1}</td>
-        <td><span class="pill" style="margin-bottom:6px">${esc(r.category)}</span><br>${esc(r.question)}
+        <td class="qcell"><span class="pill" style="margin-bottom:8px">${esc(r.category)}</span><br>${esc(r.question)}
           ${r.answer ? `<details style="margin-top:8px"><summary>Answer${r.pasted ? ' <span class="pill warn">pasted</span>' : ""}</summary><p>${esc(r.answer)}</p></details>` : ""}
           ${r.follow_up ? `<p class="small muted" style="margin:8px 0 0">Follow-up: ${esc(r.follow_up)}</p>` : ""}
           ${r.followup ? `<details style="margin-top:8px"><summary>Follow-up answer · ${esc(r.followup.score)}/4 · ${esc(r.followup.verdict)}${r.followup.pasted ? ' <span class="pill warn">pasted</span>' : ""}</summary><p>${esc(r.followup.answer)}</p>${r.followup.missed?.length ? `<p class="small muted">Missed: ${esc(r.followup.missed.join(" · "))}</p>` : ""}</details>` : ""}</td>
@@ -82,5 +83,6 @@ function render(R) {
       ${(s.study_plan || []).map(p => `<li>${esc(p.step)}<div>${(p.files || []).map(f => `<span class="cite">${esc(f)}</span>`).join("")}</div></li>`).join("")}
     </ol></div>
     <div class="card"><h3>How to talk about this project</h3>${list(s.talking_points)}</div>
-  </div>`;
+  </div>
+  </article>`;
 }
